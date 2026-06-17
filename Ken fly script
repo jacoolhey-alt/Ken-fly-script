@@ -1,0 +1,43 @@
+local Player = game.Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local RootPart = Character:WaitForChild("HumanoidRootPart")
+
+local Flying = false
+local Speed = 80
+
+-- UI
+local Gui = Instance.new("ScreenGui")
+Gui.Parent = Player.PlayerGui
+
+local Button = Instance.new("TextButton")
+Button.Size = UDim2.new(0,100,0,50)
+Button.Position = UDim2.new(1,-120,1,-80)
+Button.Text = "FLY"
+Button.BackgroundColor3 = Color3.fromRGB(0,170,255)
+Button.Parent = Gui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0,12)
+Corner.Parent = Button
+
+local Velocity = Instance.new("BodyVelocity")
+Velocity.MaxForce = Vector3.new(999999,999999,999999)
+Velocity.Parent = RootPart
+
+game:GetService("RunService").RenderStepped:Connect(function()
+	if Flying then
+		Velocity.Velocity = workspace.CurrentCamera.CFrame.LookVector * Speed
+		RootPart.CFrame = CFrame.lookAt(
+			RootPart.Position,
+			RootPart.Position + workspace.CurrentCamera.CFrame.LookVector
+		)
+	else
+		Velocity.Velocity = Vector3.zero
+	end
+end)
+
+Button.MouseButton1Click:Connect(function()
+	Flying = not Flying
+	Button.Text = Flying and "STOP" or "FLY"
+end)
